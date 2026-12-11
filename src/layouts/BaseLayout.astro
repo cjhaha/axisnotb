@@ -1,0 +1,105 @@
+---
+/**
+ * 모든 페이지가 쓰는 기본 틀.
+ * SEO 태그(title, description, canonical, Open Graph, 인증 메타태그)와
+ * JSON-LD 구조화 데이터, 폰트, 방문 통계 스크립트를 자동으로 넣습니다.
+ *
+ * 사용법:
+ *   <BaseLayout title="소개" description="페이지 설명">…</BaseLayout>
+ */
+import '../styles/global.css';
+import site from '../site.config';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { absoluteUrl, url } from '../lib/utils';
+import { siteJsonLd } from '../lib/jsonld';
+
+interface Props {
+  /** 페이지 제목. 비우면 사이트 이름만 표시 */
+  title?: string;
+  /** 페이지 설명. 비우면 site.config의 description */
+  description?: string;
+  /** 공유 이미지 경로. 비우면 site.config의 ogImage */
+  image?: string;
+  /** 검색엔진에 노출하지 않을 페이지 (예: 404) */
+  noindex?: boolean;
+  /** 페이지별 추가 JSON-LD (선택) */
+  jsonLd?: Record<string, unknown>;
+  /** <body>에 붙일 클래스 (홈은 'home': 모바일에서 헤더를 숨기고 카드 화면으로) */
+  bodyClass?: string;
+}
+
+const { title, description = site.description, image = site.ogImage, noindex = false, jsonLd, bodyClass } = Astro.props;
+
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = image ? absoluteUrl(image) : '';
+const isHome = Astro.url.pathname === url('/');
+---
+
+<!doctype html>
+<html lang={site.lang} style={`--color-primary: ${site.primaryColor}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={site.primaryColor} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+
+    <!-- 폰트: Hahmlet(제목) + IBM Plex Sans KR(본문) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Open Graph (카카오톡·페이스북 등 링크 미리보기) -->
+    <meta property="og:type" content={isHome ? 'website' : 'article'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={site.locale} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <!-- 검색엔진 소유 확인 -->
+    {site.verification.naver && <meta name="naver-site-verification" content={site.verification.naver} />}
+    {site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
+
+    <!-- 구조화 데이터 -->
+    <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd())} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">본문 바로가기</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    {
+      site.cloudflareAnalyticsToken && (
+        <>
+          <!-- Cloudflare Web Analytics -->
+          <script
+            is:inline
+            type="module"
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: site.cloudflareAnalyticsToken })}
+          />
+        </>
+      )
+    }
+  </body>
+</html>
