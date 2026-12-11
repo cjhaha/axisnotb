@@ -1,0 +1,13 @@
+---
+import site from '../site.config';
+import { url } from '../lib/utils';
+---
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href={url('/')}>{site.name}</a>
+    <nav aria-label="주 메뉴">
+      {site.nav.map((item) => <a href={url(item.href)}>{item.label}</a>)}
+    </nav>
+  </div>
+</header>

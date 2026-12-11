@@ -1,0 +1,45 @@
+---
+import site, { socialLabels } from '../site.config';
+import { socialLinks } from '../lib/utils';
+
+const socials = socialLinks();
+const [user, domain] = site.contact.emailParts;
+---
+
+<footer>
+  <div class="wrap foot">
+    {
+      socials.length > 0 && (
+        <ul>
+          {socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer">
+                {socialLabels[s.key]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {site.footerNote && <span>{site.footerNote}</span>}
+    {
+      user && (
+        <span class="mail">
+          <a class="addr" id="addr" href="#main" data-u={user} data-d={domain}>
+            {user} (at) {domain.replace(/\./g, ' (dot) ')}
+          </a>
+        </span>
+      )
+    }
+  </div>
+</footer>
+
+<script>
+  // 주소를 조각으로 나눠 두었다가 화면에서만 합쳐, 수집 프로그램이 원문에서 읽기 어렵게 함
+  const a = document.getElementById('addr');
+  if (a?.dataset.u && a.dataset.d) {
+    const email = a.dataset.u + '@' + a.dataset.d;
+    a.textContent = email;
+    a.setAttribute('href', 'mailto:' + email);
+  }
+</script>

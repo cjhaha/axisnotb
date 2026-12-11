@@ -1,17 +1,26 @@
 /*
   axisnotb 콘텐츠 파일
-  이 파일만 고치면 홈페이지 내용이 바뀝니다. 페이지 디자인(index.html)은 건드리지 않아도 됩니다.
+  이 파일만 고치면 홈페이지 내용이 바뀝니다. 페이지 디자인은 건드리지 않아도 됩니다.
+  (사이트 이름·설명 같은 설정은 같은 폴더의 site.config.ts 에 있습니다.)
 
   고치는 법
   - 한 줄이 항목 하나입니다. 비슷한 줄을 복사해서 따옴표 " " 안의 글자만 바꾸세요.
   - 각 줄 끝의 쉼표(,)와 따옴표(")는 지우지 마세요. 하나만 빠져도 페이지가 깨집니다.
   - 위에 있는 항목이 홈페이지에서 먼저 보입니다. 처음 3개까지 보이고 나머지는 '더보기'에 들어갑니다.
+  - 저장(Commit)하면 1~2분 뒤 사이트에 반영됩니다. 반영이 안 되면 저장소의 Actions 탭에서
+    빨간 ❌ 표시를 눌러 오류를 확인하세요. 대부분 빠진 쉼표나 따옴표 때문입니다.
   - 실수해도 GitHub의 History에서 이전 버전으로 되돌릴 수 있습니다.
 */
 
+// 아래 두 줄은 항목의 형식입니다. 고치지 마세요.
+export type Quote = { type: 'quote' | 'lyric'; text: string; title: string; by: string } | { type: 'photo'; src: string; title: string; by: string };
+export type Item = { t: string; b: string; l: string };
+
 /* 첫 화면 문장: 하루에 하나씩 차례로 바뀝니다.
-   text: 문장(20자 이내 권장)  title: 책이나 곡 제목  by: 저자나 아티스트 */
-const QUOTES=[
+   text: 문장(20자 이내 권장)  title: 책이나 곡 제목  by: 저자나 아티스트
+   type: quote(책 문장) 또는 lyric(가사, 줄바꿈 유지)
+   사진도 넣을 수 있습니다: {type:"photo",src:"/사진.jpg",title:"제목",by:"찍은 곳"} (사진은 public 폴더에) */
+export const QUOTES: Quote[]=[
  {type:"quote",text:"신중하게 살고 싶어 숲으로 갔다.",title:"월든",by:"헨리 데이비드 소로"},
  {type:"lyric",text:"아리랑 아리랑 아라리요",title:"아리랑",by:"민요"},
  {type:"quote",text:"새는 알을 깨고 나오려 투쟁한다.",title:"데미안",by:"헤르만 헤세"},
@@ -46,7 +55,7 @@ const QUOTES=[
 ];
 
 /* 책  t: 제목  b: 저자  l: 한 줄 설명(없으면 빈칸 "") */
-const BOOKS=[
+export const BOOKS: Item[]=[
  {t:"코스모스",b:"칼 세이건",l:"생각이 좁아지는 밤, 별빛만큼 멀리 물러서게 하는 책."},
  {t:"데미안",b:"헤르만 헤세",l:"펼 때마다 다른 문장이 나를 먼저 알아본다."},
  {t:"죽음의 수용소에서",b:"빅터 프랭클",l:"가장 어두운 곳에서 건져 올린, 선택이라는 작은 빛."},
@@ -56,7 +65,7 @@ const BOOKS=[
 ];
 
 /* 음악  t: 앨범이나 곡  b: 아티스트  l: 한 줄 설명 */
-const MUSIC=[
+export const MUSIC: Item[]=[
  {t:"Kind of Blue",b:"Miles Davis",l:"첫 음이 흐르면 방 안의 공기가 반 톤 낮아진다."},
  {t:"Goldberg Variations (1981)",b:"Glenn Gould",l:"피아노 너머 허밍까지 들리는, 가장 고요한 집중."},
  {t:"Abbey Road",b:"The Beatles",l:"B면은 끊지 않고 끝까지 간다."},
@@ -65,7 +74,7 @@ const MUSIC=[
 ];
 
 /* 장소  t: 장소 이름  b: 도시  l: 한 줄 설명 */
-const PLACES=[
+export const PLACES: Item[]=[
  {t:"국립중앙박물관",b:"서울",l:"사유의 방, 두 반가사유상 앞에서 시간이 느려진다."},
  {t:"선유도공원",b:"서울",l:"물을 거르던 자리에 이제는 바람과 초록이 고인다."},
  {t:"뮤지엄 산",b:"원주",l:"돌과 물과 빛이 천천히 말을 거는 산속의 미술관."},

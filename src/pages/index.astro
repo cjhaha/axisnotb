@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BOOKS, MUSIC, PLACES } from '../content';
+
+/** 처음에 보이는 항목 수. 나머지는 '더보기'로 펼침 */
+const LIMIT = 3;
+
+// 구역 순서·제목·작은 설명. 항목 내용은 src/content.ts 에서 고칩니다.
+// 구역을 추가하면 site.config.ts 의 nav 와 src/pages/llms.txt.ts 에도 추가하세요.
+const sections = [
+  { id: 'books', title: '책', note: '읽으면 좀 나아질까', items: BOOKS },
+  { id: 'music', title: '음악', note: '기분을 바꾸는 마법', items: MUSIC },
+  { id: 'places', title: '장소', note: '되돌릴 수 없는 시간', items: PLACES },
+];
+---
+
+<BaseLayout bodyClass="home">
+  <h1 class="sr-only">axisnotb — 아끼는 책, 음악, 장소</h1>
+
+  <section class="hero">
+    <div class="wrap">
+      <!-- 오늘의 문장: 방문자 기기의 날짜로 골라 아래 스크립트가 채움 -->
+      <div id="feature" class="feature"></div>
+    </div>
+    <a class="cue" href={`#${sections[0].id}`}><span>아래로</span><i aria-hidden="true"></i></a>
+  </section>
+
+  {
+    sections.map((s) => (
+      <section class="part" id={s.id}>
+        <div class="wrap">
+          <div class="rail">
+            <h2>{s.title}</h2>
+            <p>{s.note}</p>
+          </div>
+          <div>
+            <ul class="list">
+              {s.items.map((x, i) => (
+                <li hidden={i >= LIMIT}>
+                  <h3>{x.t}</h3>
+                  <span class="by">{x.b}</span>
+                  {x.l && <p class="line">{x.l}</p>}
+                </li>
+              ))}
+            </ul>
+            {s.items.length > LIMIT && (
+              <button type="button" class="more" data-k={s.id} aria-expanded="false">
+                더보기
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<script>
+  import { QUOTES } from '../content';
+
+  // 더보기 / 접기: 처음 LIMIT개 뒤의 항목(hidden)을 보이거나 숨김
+  document.querySelectorAll<HTMLButtonElement>('.more').forEach((b) => {
+    const section = document.getElementById(b.dataset.k!)!;
+    const extra = [...section.querySelectorAll<HTMLLIElement>('.list li[hidden]')];
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      extra.forEach((li) => (li.hidden = !open));
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? '접기' : '더보기';
+      if (!open) section.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  // 오늘의 문장: 날짜(방문자 기기 기준)마다 하나씩 차례로 바뀜
+  const now = new Date();
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  const f = QUOTES[day % QUOTES.length];
+  const el = (tag: string, cls?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const fig = el('figure', `feature ${f.type}`);
+  if (f.type === 'photo') {
+    const img = el('img', 'ph') as HTMLImageElement;
+    img.src = f.src;
+    img.alt = f.title;
+    fig.append(img);
+  } else {
+    const bq = el('blockquote');
+    bq.append(el('p', 'q', f.text));
+    fig.append(bq);
+  }
+  fig.append(el('figcaption', undefined, `-${f.title}, ${f.by}-`));
+  document.getElementById('feature')!.replaceWith(fig);
+
+  const parts = document.querySelectorAll('section.part');
+  // 넓은 화면: 지금 보고 있는 구역의 메뉴를 강조
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('header.top nav a')];
+  const io = new IntersectionObserver(
+    (es) => es.forEach((en) => {
+      if (en.isIntersecting) links.forEach((l) => l.classList.toggle('cur', l.hash === '#' + en.target.id));
+    }),
+    { rootMargin: '-40% 0px -55% 0px' },
+  );
+  // 모바일: 화면 가운데에 들어온 카드를 강조
+  const hi = new IntersectionObserver(
+    (es) => es.forEach((en) => en.target.classList.toggle('active', en.isIntersecting)),
+    { rootMargin: '-35% 0px -35% 0px' },
+  );
+  parts.forEach((s) => {
+    io.observe(s);
+    hi.observe(s);
+  });
+</script>
